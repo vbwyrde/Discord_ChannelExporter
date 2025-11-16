@@ -165,3 +165,12 @@ python export_cli.py --interactive
 
 This will let you select channels from a menu. Easy!
 
+---
+
+## 📚 Next Steps
+
+- **Add bot to more servers?** → [INVITE_BOT.md](INVITE_BOT.md)
+- **Use bot mode with slash commands?** → [BOT_COMMANDS.md](BOT_COMMANDS.md)
+- **Keep bot running 24/7?** → [RESTART_GUIDE.md](RESTART_GUIDE.md)
+- **Full documentation** → [README.md](../README.md)
+

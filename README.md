@@ -130,6 +130,8 @@ Once the bot is running and invited to your server:
      - Send Messages
    - Copy the generated URL and open it to invite the bot to your server
 
+**Need to add the bot to more servers?** See [INVITE_BOT.md](Documentation/INVITE_BOT.md)
+
 ## File Structure
 
 ```
