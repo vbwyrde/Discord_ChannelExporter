@@ -41,7 +41,7 @@ except KeyboardInterrupt:
     sys.exit(0)
 
 # ===== CONFIGURATION =====
-BOT_TOKEN = 'MTQzODAwNjY4Nzg1OTYwNTcwNA.GL3fbo.CsTY3NWjx5hEteIldpZtvXa1Lq7gHwKB_aVXEI'  # Paste your bot token here
+BOT_TOKEN = 'TOKEN'  # Paste your bot token here
 CHANNEL_ID = 1342607451379204136    # Replace with your channel ID (as a number, no quotes)
 OUTPUT_FILE = 'discord_estate_full_export.txt'
 # =========================
