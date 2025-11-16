@@ -1,0 +1,6 @@
+# Discord API library
+discord.py>=2.6.0
+
+# Environment variable management
+python-dotenv>=1.0.0
+
