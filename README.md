@@ -21,10 +21,11 @@ A flexible Discord bot that exports channel messages to text or markdown files. 
 ✅ **Smart File Handling**
 - Automatic file splitting for large exports (20MB limit)
 - Naming convention: `ChannelName.txt`, `ChannelName_2.txt`, etc.
+- **Bot Mode**: Multiple files automatically zipped for convenience
 
 ✅ **User-Friendly**
 - Progress indicators
-- DM delivery in bot mode
+- DM delivery in bot mode (with automatic zipping for multiple files)
 - Error handling
 
 ## Installation
@@ -108,9 +109,14 @@ Once the bot is running and invited to your server:
   - Choose format (text or markdown)
   - Files sent via DM
 
+- `/export-channels` - Export multiple specific channels
+  - Provide comma-separated channel IDs
+  - Choose format (text or markdown)
+  - All files zipped and sent via DM
+
 - `/export-server` - Export all channels in the server
   - Choose format
-  - All channel files sent via DM
+  - All channel files zipped and sent via DM
 
 - `/export-help` - Show help information
 

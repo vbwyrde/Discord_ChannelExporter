@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 from typing import Optional, List
 import io
+import zipfile
+from datetime import datetime
 
 from config import Config
 from exporter_core import ChannelExporter
@@ -117,6 +119,80 @@ async def export_channel(
         )
 
 
+@bot.tree.command(name="export-channels", description="Export multiple specific channels")
+@app_commands.describe(
+    channel_ids="Comma-separated channel IDs (e.g., 123456789,987654321)",
+    format="Export format (text or markdown)"
+)
+@app_commands.choices(format=[
+    app_commands.Choice(name="Plain Text", value="text"),
+    app_commands.Choice(name="Markdown", value="markdown")
+])
+async def export_channels(
+    interaction: discord.Interaction,
+    channel_ids: str,
+    format: app_commands.Choice[str] = None
+):
+    """Export multiple specific channels"""
+    await interaction.response.defer(ephemeral=True, thinking=True)
+
+    format_type = format.value if format else 'markdown'
+
+    try:
+        # Parse channel IDs
+        try:
+            parsed_ids = [int(x.strip()) for x in channel_ids.split(',')]
+        except ValueError:
+            await interaction.followup.send(
+                "❌ Invalid channel IDs. Please provide comma-separated numbers (e.g., 123456789,987654321)",
+                ephemeral=True
+            )
+            return
+
+        if not parsed_ids:
+            await interaction.followup.send(
+                "❌ No channel IDs provided.",
+                ephemeral=True
+            )
+            return
+
+        # Create temporary output directory
+        output_dir = Config.DEFAULT_OUTPUT_DIR / f"temp_{interaction.user.id}"
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        await interaction.followup.send(
+            f"⏳ Exporting {len(parsed_ids)} channel(s)...\nThis may take a while!",
+            ephemeral=True
+        )
+
+        # Export the channels
+        files = await bot.exporter.export_multiple_channels(
+            channel_ids=parsed_ids,
+            output_dir=output_dir,
+            format_type=format_type,
+            progress_callback=None
+        )
+
+        # Send files via DM
+        await send_files_to_user(interaction.user, files, f"{len(parsed_ids)}_channels")
+
+        # Clean up temp files
+        for file_path in files:
+            file_path.unlink()
+        output_dir.rmdir()
+
+        await interaction.followup.send(
+            f"✓ Export complete! Exported {len(parsed_ids)} channel(s). Check your DMs!",
+            ephemeral=True
+        )
+
+    except Exception as e:
+        await interaction.followup.send(
+            f"❌ Error: {str(e)}",
+            ephemeral=True
+        )
+
+
 @bot.tree.command(name="export-server", description="Export all channels in this server")
 @app_commands.describe(
     format="Export format (text or markdown)"
@@ -131,19 +207,19 @@ async def export_server(
 ):
     """Export entire server"""
     await interaction.response.defer(ephemeral=True, thinking=True)
-    
+
     format_type = format.value if format else 'markdown'
-    
+
     try:
         # Create temporary output directory
         output_dir = Config.DEFAULT_OUTPUT_DIR / f"temp_{interaction.user.id}"
         output_dir.mkdir(parents=True, exist_ok=True)
-        
+
         await interaction.followup.send(
             f"⏳ Exporting all channels in {interaction.guild.name}...\nThis may take a while!",
             ephemeral=True
         )
-        
+
         # Export the server
         files = await bot.exporter.export_server(
             guild_id=interaction.guild.id,
@@ -151,20 +227,20 @@ async def export_server(
             format_type=format_type,
             progress_callback=None
         )
-        
+
         # Send files via DM
         await send_files_to_user(interaction.user, files, interaction.guild.name)
-        
+
         # Clean up temp files
         for file_path in files:
             file_path.unlink()
         output_dir.rmdir()
-        
+
         await interaction.followup.send(
             f"✓ Export complete! Exported {len(files)} channel(s). Check your DMs!",
             ephemeral=True
         )
-    
+
     except Exception as e:
         await interaction.followup.send(
             f"❌ Error: {str(e)}",
@@ -173,24 +249,53 @@ async def export_server(
 
 
 async def send_files_to_user(user: discord.User, file_paths: List[Path], context_name: str):
-    """Send export files to user via DM"""
+    """Send export files to user via DM
+
+    If multiple files are provided, they will be zipped together.
+    If only one file is provided, it will be sent as-is.
+    """
     try:
         # Try to send DM
         dm_channel = await user.create_dm()
-        
+
         await dm_channel.send(
             f"📦 **Export Complete: {context_name}**\n"
             f"Here are your exported file(s):"
         )
-        
-        # Send each file
-        for file_path in file_paths:
-            with open(file_path, 'rb') as f:
-                discord_file = discord.File(f, filename=file_path.name)
-                await dm_channel.send(file=discord_file)
-        
+
+        # If multiple files, zip them together
+        if len(file_paths) > 1:
+            # Create a safe filename for the zip
+            safe_name = "".join(c for c in context_name if c.isalnum() or c in (' ', '-', '_')).strip()
+            safe_name = safe_name.replace(' ', '_')
+            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            zip_filename = f"{safe_name}_export_{timestamp}.zip"
+            zip_path = file_paths[0].parent / zip_filename
+
+            # Create zip file
+            with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
+                for file_path in file_paths:
+                    zipf.write(file_path, file_path.name)
+
+            # Send the zip file
+            with open(zip_path, 'rb') as f:
+                discord_file = discord.File(f, filename=zip_filename)
+                await dm_channel.send(
+                    f"📁 Sending {len(file_paths)} file(s) as a zip archive...",
+                    file=discord_file
+                )
+
+            # Clean up zip file
+            zip_path.unlink()
+        else:
+            # Single file - send as-is
+            for file_path in file_paths:
+                with open(file_path, 'rb') as f:
+                    discord_file = discord.File(f, filename=file_path.name)
+                    await dm_channel.send(file=discord_file)
+
         await dm_channel.send("✓ All files sent!")
-    
+
     except discord.Forbidden:
         raise Exception(
             "Could not send DM. Please enable DMs from server members in your privacy settings."
@@ -210,6 +315,12 @@ Export a single channel's messages to a file.
 - **channel**: Select the channel to export
 - **format**: Choose text or markdown format
 
+### `/export-channels`
+Export multiple specific channels by their IDs.
+- **channel_ids**: Comma-separated channel IDs (e.g., 123456789,987654321)
+- **format**: Choose text or markdown format
+- **Tip**: Right-click a channel → Copy Channel ID (requires Developer Mode)
+
 ### `/export-server`
 Export all text channels in the current server.
 - **format**: Choose text or markdown format
@@ -221,7 +332,14 @@ Show this help message.
 - Exports are sent to you via DM
 - Large channels may be split into multiple files (20MB limit)
 - Files are named: `ChannelName.txt` or `ChannelName_2.txt` for split files
+- **Single file exports**: Sent as individual files
+- **Multiple file exports**: Automatically zipped for convenience
 - Make sure you have DMs enabled from server members
+
+## How to Get Channel IDs
+1. Enable Developer Mode: User Settings → Advanced → Developer Mode
+2. Right-click any channel → Copy Channel ID
+3. Paste IDs into `/export-channels` command (comma-separated)
 
 ## Permissions Required
 The bot needs:

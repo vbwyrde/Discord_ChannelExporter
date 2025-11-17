@@ -123,6 +123,35 @@ Export a single channel's messages to a file.
 **Notes:**
 - Large channels may be split into multiple files (20MB limit)
 - Files named: `ChannelName.md` or `ChannelName_2.md` for splits
+- Single file exports are sent as-is
+- You must have DMs enabled from server members
+
+---
+
+### `/export-channels`
+Export multiple specific channels by their IDs.
+
+**Parameters:**
+- `channel_ids` (required) - Comma-separated channel IDs (e.g., `123456789,987654321`)
+- `format` (optional) - Choose "Plain Text" or "Markdown" (default: markdown)
+
+**Example:**
+1. Enable Developer Mode: Discord Settings → Advanced → Developer Mode (ON)
+2. Right-click each channel you want to export → "Copy Channel ID"
+3. Type `/export-channels` in Discord
+4. Paste the channel IDs separated by commas (e.g., `123456789,987654321,555555555`)
+5. Choose format (or leave default)
+6. Press Enter
+
+**Result:**
+- Bot sends "⏳ Exporting X channel(s)..."
+- All channel exports are zipped together and DM'd to you
+- Message shows: "✅ Exported X channel(s). Check your DMs!"
+
+**Notes:**
+- Multiple channels are automatically zipped into one archive
+- Zip file named: `X_channels_export_TIMESTAMP.zip`
+- Great for exporting specific channels without exporting the entire server
 - You must have DMs enabled from server members
 
 ---
@@ -140,12 +169,13 @@ Export ALL text channels in the current server.
 
 **Result:**
 - Bot sends "⏳ Exporting entire server..."
-- All channel exports are DM'd to you
+- All channel exports are zipped together and DM'd to you as one archive
 - Message shows: "✅ Exported X channels from ServerName"
 
 **Warning:**
 - This can take a LONG time for large servers
-- You'll receive many DMs (one per channel)
+- All channels are automatically zipped into one file
+- Zip file named: `ServerName_export_TIMESTAMP.zip`
 - Make sure you have DMs enabled
 
 ---
