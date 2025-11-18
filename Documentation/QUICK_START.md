@@ -1,26 +1,100 @@
 # Quick Start - Get Running in 2 Minutes!
 
-## Option 1: Automated Setup (Recommended)
+## 🚀 Just Want to Start the Bot?
 
+**If you've already set everything up and just need to start the bot:**
+
+**Windows:**
 ```bash
-# 1. Run the setup wizard
-python setup.py
+# Double-click StartBot.bat
+# OR from PowerShell/Command Prompt:
+.\StartBot.bat
+```
 
-# 2. Install dependencies
-pip install -r requirements.txt
+**Linux/Mac:**
+```bash
+./envDiscord/bin/python export_bot.py
+```
 
-# 3. Try it out!
+That's it! The bot will start and be ready to use in Discord.
+
+---
+
+## Prerequisites: Virtual Environment
+
+**IMPORTANT:** This project uses a virtual environment called `envDiscord` to manage dependencies.
+
+### Quick Start - Easiest Method
+
+**Windows:**
+```bash
+# Simply double-click StartBot.bat
+# OR run from PowerShell/Command Prompt:
+.\StartBot.bat
+```
+This automatically uses the correct Python from the virtual environment!
+
+**Linux/Mac:**
+```bash
+# Use the virtual environment's Python directly
+./envDiscord/bin/python export_bot.py
+```
+
+### Manual Method - For CLI or Development
+
+If you want to run commands manually or use the CLI:
+
+**Windows (PowerShell):**
+```powershell
+# Activate the virtual environment
+.\envDiscord\Scripts\Activate.ps1
+
+# You should see (envDiscord) at the start of your prompt
+# Now you can run any Python commands
 python export_cli.py --help
 ```
 
-## Option 2: Manual Setup
+**Windows (Command Prompt):**
+```cmd
+# Activate the virtual environment
+envDiscord\Scripts\activate.bat
+
+# You should see (envDiscord) at the start of your prompt
+```
+
+**Linux/Mac:**
+```bash
+# Activate the virtual environment
+source envDiscord/bin/activate
+
+# You should see (envDiscord) at the start of your prompt
+```
+
+### First Time Setup
+
+**If you don't have a virtual environment yet**, create one first:
+```bash
+# Windows
+python -m venv envDiscord
+
+# Linux/Mac
+python3 -m venv envDiscord
+
+# Then install dependencies
+envDiscord\Scripts\pip install -r requirements.txt  # Windows
+./envDiscord/bin/pip install -r requirements.txt    # Linux/Mac
+```
+
+---
+
+## Option 1: Automated Setup (Recommended)
 
 ```bash
-# 1. Copy the example env file
-cp .env.example .env
+# 1. Activate virtual environment (see above)
+envDiscord\Scripts\activate
 
-# 2. Edit .env and add your bot token
-# (Use any text editor)
+# 2. Run the setup wizard
+python setup.py
 
 # 3. Install dependencies
 pip install -r requirements.txt
@@ -29,12 +103,62 @@ pip install -r requirements.txt
 python export_cli.py --help
 ```
 
+## Option 2: Manual Setup
+
+```bash
+# 1. Activate virtual environment (see above)
+envDiscord\Scripts\activate
+
+# 2. Copy the example env file
+cp .env.example .env
+
+# 3. Edit .env and add your bot token
+# (Use any text editor)
+
+# 4. Install dependencies
+pip install -r requirements.txt
+
+# 5. Try it out!
+python export_cli.py --help
+```
+
 ---
 
 ## Your First Export
 
+### Bot Mode (Easiest - Persistent with Slash Commands)
+
+**Windows:**
+```bash
+# Simply double-click StartBot.bat or run:
+.\StartBot.bat
+```
+
+**Linux/Mac:**
+```bash
+./envDiscord/bin/python export_bot.py
+```
+
+**Then in Discord:**
+1. Type `/export-channel`
+2. Select the channel and format
+3. Bot will DM you the file!
+
 ### CLI Mode (Quick One-Time Export)
 
+**First, activate the virtual environment:**
+```bash
+# Windows PowerShell
+.\envDiscord\Scripts\Activate.ps1
+
+# Windows Command Prompt
+envDiscord\Scripts\activate.bat
+
+# Linux/Mac
+source envDiscord/bin/activate
+```
+
+**Then export:**
 ```bash
 # Get your channel ID:
 # 1. Enable Developer Mode in Discord (Settings → Advanced)
@@ -44,19 +168,6 @@ python export_cli.py --help
 python export_cli.py --channel YOUR_CHANNEL_ID
 
 # Files will be in ./exports/ folder
-```
-
-### Bot Mode (Persistent with Slash Commands)
-
-```bash
-# 1. Start the bot
-python export_bot.py
-
-# 2. In Discord, type:
-/export-channel
-
-# 3. Select the channel and format
-# 4. Bot will DM you the file!
 ```
 
 ---
@@ -89,9 +200,12 @@ python export_cli.py --channel 123 --output ./my_backups
 
 ```
 /export-channel     - Export a single channel
+/export-channels    - Export multiple specific channels (comma-separated IDs)
 /export-server      - Export all channels in server
 /export-help        - Show help
 ```
+
+**Note:** Multiple files are automatically zipped in Bot Mode!
 
 ---
 
@@ -112,6 +226,35 @@ discord-exporter/
 
 ## Troubleshooting
 
+### "ModuleNotFoundError: No module named 'discord'"
+→ **The virtual environment isn't being used!**
+
+**Solution 1 (Easiest):** Use StartBot.bat which handles this automatically:
+```bash
+.\StartBot.bat
+```
+
+**Solution 2 (Manual):** Activate the virtual environment first:
+```bash
+# Windows PowerShell
+.\envDiscord\Scripts\Activate.ps1
+
+# Windows Command Prompt
+envDiscord\Scripts\activate.bat
+
+# Linux/Mac
+source envDiscord/bin/activate
+```
+
+**Solution 3 (Direct):** Use the virtual environment's Python directly:
+```bash
+# Windows
+envDiscord\Scripts\python.exe export_bot.py
+
+# Linux/Mac
+./envDiscord/bin/python export_bot.py
+```
+
 ### "DISCORD_BOT_TOKEN not found"
 → Run `python setup.py` or create `.env` file manually
 
@@ -123,6 +266,14 @@ discord-exporter/
 
 ### Slash commands not showing
 → Wait a few minutes, or restart Discord
+
+### Virtual environment not found
+→ Create it first:
+```bash
+python -m venv envDiscord
+envDiscord\Scripts\activate
+pip install -r requirements.txt
+```
 
 ---
 
